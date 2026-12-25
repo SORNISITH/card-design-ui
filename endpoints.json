@@ -1,0 +1,3 @@
+[
+  {"method": "GET", "path": "/cards/web/card.js", "label": "Card", "description": "Script that shows a card.", "expect_status": 200, "expect_body": "nz-card"}
+]

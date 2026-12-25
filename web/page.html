@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{.Config.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Config.Title}}</title>
+{{range .Config.Styles}}<link rel="stylesheet" href="{{.}}">{{end}}
+<link rel="stylesheet" href="{{.Base}}/web/design.css">
+<style>:root{--scale:{{.Config.Scale}}}{{.CSS}}</style>
+</head>
+<body>
+<header><a id="back" href="/" data-t>Back</a><button type="button" id="undo" disabled data-t>Undo</button><button type="button" id="older" data-t>Earlier versions</button><button type="button" id="play" data-t>Play</button><button type="button" id="save" class="main" data-t>Save</button></header>
+<p id="error" role="alert"></p>
+<main>
+<section id="work" aria-label="Card"><div id="desk"><nz-card id="card"></nz-card><i id="middle" hidden></i><div id="frame" tabindex="0" role="group" aria-label="Piece, move it with the arrow keys" hidden><i id="turn"></i><i id="size"></i></div></div></section>
+<section id="panel">
+<div id="add"><button type="button" id="add_text" data-t>Text</button><label class="button"><span data-t>Picture, SVG or video</span><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,.svg,image/svg+xml,video/mp4,video/webm"></label><button type="button" id="open_shelf" data-t>Parts and templates</button></div>
+<p id="state" role="status"></p>
+<div id="piece"></div>
+<div id="all"><h2 data-t>Pieces</h2><p class="under" data-t>The top one is in front.</p><ol id="pieces"></ol><label class="line"><span data-t>Color of the card</span><input type="color" id="paper"></label></div>
+<details id="own" hidden><summary data-t>Own code</summary><p class="under" data-t>HTML, CSS and JavaScript. It runs in a closed frame and is shown instead of the pieces.</p><p class="under" id="names"></p><textarea id="code" rows="14" spellcheck="false" aria-label="Own code"></textarea></details>
+</section>
+</main>
+<dialog id="shelf" aria-labelledby="shelf_title"><button type="button" class="close" data-t>Close</button><h1 id="shelf_title" data-t>Parts and templates</h1><p class="problem" role="alert"></p>
+<div id="fill" hidden><label><span data-t>Group</span><input id="group" maxlength="100" placeholder="Flowers"></label><label><span data-t>Who sees it</span><select id="level"><option value="off" data-t>Only designers</option><option value="premium" data-t>Premium</option><option value="free" data-t>Everybody</option></select></label><label class="button"><span data-t>Add parts from Illustrator</span><input type="file" id="parts" multiple accept=".svg,image/svg+xml,image/png,image/webp,image/jpeg,video/mp4,video/webm"></label><button type="button" id="keep" data-t>Add this card as a template</button><p class="under" data-t>A template keeps its pictures. Take out names and photos of a customer first.</p></div>
+<div id="items"></div></dialog>
+<dialog id="history" aria-labelledby="history_title"><button type="button" class="close" data-t>Close</button><h1 id="history_title" data-t>Earlier versions</h1><p class="problem" role="alert"></p><ul id="versions"></ul></dialog>
+<script type="application/json" id="settings">{{.Settings}}</script>
+<script type="module" src="{{.Base}}/web/design.js"></script>
+</body>
+</html>
