@@ -15,6 +15,7 @@ import (
 	"io/fs"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -25,6 +26,8 @@ var web embed.FS
 
 var (
 	pageTemplate = template.Must(template.ParseFS(web, "web/page.html"))
+	boxText      = regexp.MustCompile(`^<svg[^>]*viewBox="(\S+) (\S+) (\S+) (\S+)"[^>]*>`)
+	drawText     = regexp.MustCompile(`<style>.*?</style>`)
 	colorText    = regexp.MustCompile(`^[0-9a-fA-F]{6}$`)
 )
 
@@ -118,9 +121,29 @@ func (m *Module) Mount(router gin.IRouter, api, files string) error {
 	return nil
 }
 
-// sendArt [Private]: sends an example part in the color of ?c=aa3300.
+// gold [Private]: metal for ?c=gold, ?c=shine moves it.
+const gold = `<defs><linearGradient id="nz-gold" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="%[1]s" y1="%[2]s" x2="%[3]s" y2="%[4]s"><stop stop-color="#a8741a"/><stop offset=".2" stop-color="#f4dc8b"/><stop offset=".4" stop-color="#c8962f"/><stop offset=".55" stop-color="#fff1b8"/><stop offset=".72" stop-color="#b9842a"/><stop offset=".88" stop-color="#eccb72"/><stop offset="1" stop-color="#a8741a"/>%[5]s</linearGradient></defs>`
+
+// sendArt [Private]: sends a part of the library in the color of ?c=aa3300, ?c=gold or ?c=shine.
 func sendArt(g *gin.Context, picture []byte) {
 	color := g.Query("c")
+	if g.Request.URL.Query().Has("still") && bytes.Contains(picture, []byte("stroke-dashoffset")) {
+		picture = drawText.ReplaceAll(picture, nil)
+	}
+	if box := boxText.FindSubmatchIndex(picture); box != nil && (color == "gold" || color == "shine") {
+		part := func(n int) string { return string(picture[box[2*n]:box[2*n+1]]) }
+		move := ""
+		if color == "shine" {
+			move = `<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="` + part(3) + " " + part(3) + `" dur="5s" repeatCount="indefinite"/>`
+		}
+		// Both sides of the line are as long as the width, so the moving metal has no seam.
+		metal := fmt.Sprintf(gold, "0", "0", part(3), part(3), move)
+		picture = slices.Concat(picture[:box[1]], []byte(metal), picture[box[1]:])
+		g.Header("Cache-Control", "public, max-age=86400")
+		g.Header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+		g.Data(http.StatusOK, "image/svg+xml", bytes.ReplaceAll(picture, []byte("currentColor"), []byte("url(#nz-gold)")))
+		return
+	}
 	if !colorText.MatchString(color) {
 		color = "c8321f"
 	}

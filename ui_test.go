@@ -37,6 +37,14 @@ func TestPages(t *testing.T) {
 	if art := get(m.Assets() + `lotus.svg?c="><script>`); strings.Contains(art, "script") || !strings.Contains(art, "#c8321f") {
 		t.Error(art)
 	}
+	if text := get(m.Assets() + "frame-arch.svg?c=gold&still"); strings.Contains(text, "<style>") || !strings.Contains(text, "nz-gold") {
+		t.Error("still art: ", text[:300])
+	}
+	for _, art := range []string{"frame-royal.svg?c=gold", "rays.svg?c=shine"} {
+		if text := get(m.Assets() + art); !strings.Contains(text, "nz-gold") || strings.Contains(text, "currentColor") || strings.Contains(text, "%!") || strings.Contains(text, "animateTransform") != strings.Contains(art, "shine") || xml.Unmarshal([]byte(text), new(struct{})) != nil {
+			t.Error(text[:600])
+		}
+	}
 	d := xml.NewDecoder(strings.NewReader(get(m.Assets() + "frame.svg")))
 	for {
 		if _, err := d.Token(); err == io.EOF {

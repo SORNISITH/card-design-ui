@@ -1,6 +1,6 @@
 # card-design-ui: Editor for card-design-api
 
-People move, turn and resize the pieces of a card with one finger or the mouse. Pieces are texts, pictures, SVG drawings and videos, each with its own motion. Designers upload parts from Illustrator and give them to all users or only to premium users.
+A card editor made for phones first: one finger moves a piece, two fingers resize and turn it, a second tap on a text writes in place. Cards have photo frames, gold, moving colors and up to 10 pages that guests scroll down. Designers upload parts from Illustrator and give them to all users or only to premium users.
 
 ![Editor](screenshot.png)
 
@@ -47,7 +47,29 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 | --- | --- | --- |
 | `GET` | `/cards/:id` | the editor |
 | `GET` | `/cards/web/card.js` | script with `<nz-card>` |
-| `GET` | `/cards/art/lotus.svg?c=aa3300` | example part in this color: `balloons` `confetti` `frame` `hearts` `lanterns` `lotus` `petals` `rings` |
+| `GET` | `/cards/art/lotus.svg?c=aa3300` | part of the library in this color; `?c=gold`, `?c=shine` = moving gold, `&still` = line art without drawing itself |
+
+## Editor
+
+| Tool | Does |
+| --- | --- |
+| Background | color, fade, glow, moving colors, gold, own photo or video |
+| Text | write on the card, gold letters, names that fill in by themselves |
+| Photo | upload into a frame: soft, circle, arch, leaf, heart, diamond, with a gold or colored rim |
+| Art | templates, own parts, library |
+| Grid | pieces snap to a grid; without it they snap to the middle, the edges and other pieces |
+| `+` under the card | next page; tap an open page to copy, move or delete it |
+
+| Library | Files in `web/art` |
+| --- | --- |
+| Frames | `frame` `frame-royal` `frame-arch` `frame-double` `frame-flowers` |
+| Flowers | `lotus` `jasmine` `rose` `branch` `wreath` |
+| Ornaments | `mandala` `divider` `divider-leaves` `ribbon` `crown` `temple` `lanterns` |
+| Moving | `gold-dust` `petals` `confetti` `stars` `fireworks` `rays` `hearts` |
+| Party | `balloons` `cake` `rings` |
+
+- Own art: "Art", "Fill the shelf" (designers), SVG, PNG, WebP, GIF or video.
+- Uploads go to `file-api`: `fileapi.Disk{}` or `fileapi.S3FromEnv()`. Positions are saved by `card-design-api` in the database.
 
 ## Parts from Illustrator
 
@@ -61,6 +83,6 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 
 ## Limits
 
-- Cards are 9:16. On longer phones a piece with "Covers the whole screen" fills the rest.
+- Cards are 9:16. On longer phones a background or a piece with "Covers the whole screen" fills the rest.
 - Videos have no sound and repeat.
 - "Take apart": 60 pieces at most; put small shapes into layers first.
