@@ -8,6 +8,7 @@ package carddesignui
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
 	"errors"
 	"fmt"
@@ -72,7 +73,7 @@ func New(config Config) *Module {
 }
 
 // Script [Public]: returns the address of the script with <nz-card>.
-func (m *Module) Script() string { return m.base + "/web/card.js" }
+func (m *Module) Script() string { return m.base + "/web/card.js?v=" + scriptVersion }
 
 // Assets [Public]: returns the address of the example parts.
 func (m *Module) Assets() string { return m.base + "/art/" }
@@ -114,6 +115,9 @@ func (m *Module) Mount(router gin.IRouter, api, files string) error {
 		}
 		router.GET(c.Prefix+"/web/"+name, func(g *gin.Context) {
 			g.Header("Cache-Control", "no-cache")
+			if name == "card.js" && g.Query("v") == scriptVersion {
+				g.Header("Cache-Control", "public, max-age=31536000, immutable")
+			}
 			g.Header("X-Content-Type-Options", "nosniff")
 			g.Data(http.StatusOK, kind, data)
 		})
@@ -121,20 +125,29 @@ func (m *Module) Mount(router gin.IRouter, api, files string) error {
 	return nil
 }
 
+// scriptVersion [Private]: changes with card.js, so a browser keeps the file until then.
+var scriptVersion = func() string {
+	data, _ := web.ReadFile("web/card.js")
+	return fmt.Sprintf("%x", sha256.Sum256(data))[:12]
+}()
+
 // gold [Private]: metal for ?c=gold, ?c=shine moves it.
 const gold = `<defs><linearGradient id="nz-gold" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="%[1]s" y1="%[2]s" x2="%[3]s" y2="%[4]s"><stop stop-color="#a8741a"/><stop offset=".2" stop-color="#f4dc8b"/><stop offset=".4" stop-color="#c8962f"/><stop offset=".55" stop-color="#fff1b8"/><stop offset=".72" stop-color="#b9842a"/><stop offset=".88" stop-color="#eccb72"/><stop offset="1" stop-color="#a8741a"/>%[5]s</linearGradient></defs>`
 
 // sendArt [Private]: sends a part of the library in the color of ?c=aa3300, ?c=gold or ?c=shine.
 func sendArt(g *gin.Context, picture []byte) {
 	color := g.Query("c")
-	if g.Request.URL.Query().Has("still") && bytes.Contains(picture, []byte("stroke-dashoffset")) {
+	still := g.Request.URL.Query().Has("still")
+	if still && bytes.Contains(picture, []byte("stroke-dashoffset")) {
 		picture = drawText.ReplaceAll(picture, nil)
+	} else if still {
+		picture = bytes.Replace(picture, []byte("</style>"), []byte("*{animation-play-state:paused!important}</style>"), 1)
 	}
 	if box := boxText.FindSubmatchIndex(picture); box != nil && (color == "gold" || color == "shine") {
 		part := func(n int) string { return string(picture[box[2*n]:box[2*n+1]]) }
 		move := ""
-		if color == "shine" {
-			move = `<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="` + part(3) + " " + part(3) + `" dur="5s" repeatCount="indefinite"/>`
+		if color == "shine" && !still {
+			move = `<animateTransform attributeName="gradientTransform" type="translate" values="0 0;` + part(3) + " " + part(3) + ";" + part(3) + " " + part(3) + `" keyTimes="0;.4;1" dur="6s" repeatCount="indefinite"/>`
 		}
 		// Both sides of the line are as long as the width, so the moving metal has no seam.
 		metal := fmt.Sprintf(gold, "0", "0", part(3), part(3), move)

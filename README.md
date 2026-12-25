@@ -55,7 +55,11 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 | --- | --- |
 | Background | color, fade, glow, moving colors, gold, own photo or video |
 | Text | write on the card, gold letters, names that fill in by themselves |
-| Photo | upload into a frame: soft, circle, arch, leaf, heart, diamond, with a gold or colored rim |
+| Photo | empty frames, own photos; soft, circle, arch, leaf, heart, diamond, with a gold or colored rim |
+| Move photo | tap a photo in a frame again: pull it, two fingers or the wheel make it bigger |
+| Music | one MP3 for the card, repeats; videos can keep their own sound |
+| Drag and drop | files of the computer, art, frames and own photos; a photo on a frame goes into the frame |
+| Keys | `Ctrl+C` `Ctrl+V` (also pictures of other programs), `Ctrl+D`, `Ctrl+Z`, arrows, `Delete` |
 | Art | templates, own parts, library |
 | Grid | pieces snap to a grid; without it they snap to the middle, the edges and other pieces |
 | `+` under the card | next page; tap an open page to copy, move or delete it |
@@ -84,5 +88,8 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 ## Limits
 
 - Cards are 9:16. On longer phones a background or a piece with "Covers the whole screen" fills the rest.
-- Videos have no sound and repeat.
+- Videos and music repeat. Browsers start sound only after a tap; guests get a button to stop it.
+- Music needs `audio/mpeg` in `fileapi.Config{Types: ...}`.
+- Photos are made smaller on the phone before the upload: 1800 px at most. GIF, SVG and video stay as they are, keep them small.
+- Moving art and moving gold use the most battery: one moving art on a page is enough.
 - "Take apart": 60 pieces at most; put small shapes into layers first.

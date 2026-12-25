@@ -40,6 +40,12 @@ func TestPages(t *testing.T) {
 	if text := get(m.Assets() + "frame-arch.svg?c=gold&still"); strings.Contains(text, "<style>") || !strings.Contains(text, "nz-gold") {
 		t.Error("still art: ", text[:300])
 	}
+	if text := get(m.Assets() + "rays.svg?c=shine&still"); !strings.Contains(text, "paused") || strings.Contains(text, "animateTransform") {
+		t.Error("still art moves: ", text[:300])
+	}
+	if !strings.Contains(m.Script(), "card.js?v=") || !strings.Contains(get(m.Script()), "nz-card") {
+		t.Error(m.Script())
+	}
 	for _, art := range []string{"frame-royal.svg?c=gold", "rays.svg?c=shine"} {
 		if text := get(m.Assets() + art); !strings.Contains(text, "nz-gold") || strings.Contains(text, "currentColor") || strings.Contains(text, "%!") || strings.Contains(text, "animateTransform") != strings.Contains(art, "shine") || xml.Unmarshal([]byte(text), new(struct{})) != nil {
 			t.Error(text[:600])
