@@ -53,14 +53,14 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 
 | Tool | Does |
 | --- | --- |
-| Background | color, fade, glow, moving colors, gold, own photo or video |
+| Background | color, fade, glow, moving colors, gold, own photo or video; "Apply to all pages" copies all of it |
 | Text | write on the card, gold letters, names that fill in by themselves |
 | Photo | empty frames, own photos; soft, circle, arch, leaf, heart, diamond, with a gold or colored rim |
-| Move photo | tap a photo in a frame again: pull it, two fingers or the wheel make it bigger |
+| Crop | tap a photo in a frame again: pull it, two fingers or the wheel make it bigger |
 | Music | one MP3 for the card, repeats; videos can keep their own sound |
 | Drag and drop | files of the computer, art, frames and own photos; a photo on a frame goes into the frame |
 | Keys | `Ctrl+C` `Ctrl+V` (also pictures of other programs), `Ctrl+D`, `Ctrl+Z`, arrows, `Delete` |
-| Art | templates, own parts, library |
+| Art | one list: templates, own parts, library; a tap puts a piece on the card, the list stays open |
 | Grid | pieces snap to a grid; without it they snap to the middle, the edges and other pieces |
 | `+` under the card | next page; tap an open page to copy, move or delete it |
 
@@ -83,13 +83,13 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 | Text | Type > Create Outlines, fonts are not in the file |
 | Export | File > Export > Export As > SVG, Images: Embed; not "Preserve Illustrator Editing Capabilities" |
 | Many parts | choose all files at once; with "Use Artboards" each part keeps its place |
-| One file | upload it, then "Take apart": every layer becomes a piece |
+| One file | upload it, then "Ungroup": every layer becomes a piece |
 
 ## Limits
 
-- Cards are 9:16. On longer phones a background or a piece with "Covers the whole screen" fills the rest.
+- Cards are 9:16. On longer phones a background or a piece with "Full page" fills the rest.
 - Videos and music repeat. Browsers start sound only after a tap; guests get a button to stop it.
 - Music needs `audio/mpeg` in `fileapi.Config{Types: ...}`.
 - Photos are made smaller on the phone before the upload: 1800 px at most. GIF, SVG and video stay as they are, keep them small.
 - Moving art and moving gold use the most battery: one moving art on a page is enough.
-- "Take apart": 60 pieces at most; put small shapes into layers first.
+- "Ungroup": 60 pieces at most; put small shapes into layers first.

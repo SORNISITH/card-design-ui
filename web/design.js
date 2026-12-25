@@ -84,7 +84,7 @@ function strip(all) {
   clearTimeout(later);
   later = setTimeout(() => {
     const box = $('strip');
-    if (all || box.childElementCount !== pages.length + 1) box.replaceChildren(...pages.map((page, i) => { const look = make('nz-card'); look.setAttribute('stop', ''); return make('button', { type: 'button', ariaLabel: `${t('Page')} ${i + 1}`, onclick: () => turnTo(i) }, look); }), make('button', { type: 'button', id: 'add_page', ariaLabel: t('Add a page'), title: t('Add a page'), onclick: () => addPage({ ...clone(cur()), layers: [] }) }, icon('plus')));
+    if (all || box.childElementCount !== pages.length + 1) box.replaceChildren(...pages.map((page, i) => { const look = make('nz-card'); look.setAttribute('stop', ''); return make('button', { type: 'button', ariaLabel: `${t('Page')} ${i + 1}`, onclick: () => turnTo(i) }, look); }), make('button', { type: 'button', id: 'add_page', ariaLabel: t('+ Page'), title: t('+ Page'), onclick: () => addPage({ ...clone(cur()), layers: [] }) }, icon('plus')));
     pages.forEach((page, i) => { const b = box.children[i]; b.className = i === p ? 'on' : ''; b.ariaCurrent = i === p ? 'page' : null; if (all || i === p || !b.firstChild.shadowRoot) b.firstChild.show(page, values); });
   }, all ? 0 : 250);
 }
@@ -97,60 +97,66 @@ const show = name => { open = open === name ? '' : name; tools(); place(); };
 function tools() {
   const l = cur().layers[at], art = l && drawn(l), empty = l?.url === blank;
   const list = code ? [['code', 'Own code']] : !l ? [['ground', 'Background'], ['words', 'Text', addText], ['photo', 'Photo'], ['art', 'Art', openShelf], ['sound', 'Music', openMusic], ['pieces', 'Layers'], designer && ['code', 'Own code']]
-    : l.kind === 'text' ? [['edit', 'Edit', () => edit()], Object.keys(values).length && ['names', 'Names'], ['font', 'Font'], ['color', 'Color'], ['size', 'Size'], ['motion', 'Motion'], ['order', 'Place'], ['copy', 'Copy', copy], ['drop', 'Delete', drop]]
-      : [!art && [empty ? 'photo' : 'change', empty ? 'Add photo' : 'Change', () => ask('change')], !empty && framed(l) && ['crop', 'Move photo'], art && ['color', 'Color'], !art && ['shape', 'Frame'], ['size', 'Size'], ['motion', 'Motion'], ['order', 'Place'], l.kind === 'picture' && !art && !empty && ['apart', 'Take apart', run(apart)], ['copy', 'Copy', copy], ['drop', 'Delete', drop]];
+    : l.kind === 'text' ? [['edit', 'Edit', () => edit()], Object.keys(values).length && ['names', 'Names'], ['font', 'Font'], ['color', 'Color'], ['size', 'Size'], ['motion', 'Motion'], ['order', 'Position'], ['copy', 'Copy', copy], ['drop', 'Delete', drop]]
+      : [!art && [empty ? 'photo' : 'change', empty ? 'Add photo' : 'Change', () => ask('change')], !empty && framed(l) && ['crop', 'Crop'], art && ['color', 'Color'], !art && ['shape', 'Frame'], ['size', 'Size'], ['motion', 'Motion'], ['order', 'Position'], l.kind === 'picture' && !art && !empty && ['apart', 'Ungroup', run(apart)], ['copy', 'Copy', copy], ['drop', 'Delete', drop]];
   if (!sheets[open]) open = '';
   const from = $('tools').dataset.at === String(at) ? $('tools').scrollLeft : 0;
   $('tools').replaceChildren(...list.filter(Boolean).map(([name, text, act]) => make('button', { type: 'button', className: name === open ? 'on' : name === 'drop' ? 'drop' : '', onclick: act || (() => show(name)) }, icon(name), t(text))));
   $('tools').dataset.at = at; $('tools').scrollLeft = from;
-  const quick = !l || l.fill ? [] : [l.kind === 'text' ? ['edit', 'Edit', () => edit()] : empty ? ['photo', 'Add photo', () => ask('change')] : framed(l) && ['crop', 'Move photo', () => show('crop')], ['copy', 'Copy', copy], ['drop', 'Delete', drop]].filter(Boolean);
+  const quick = !l || l.fill ? [] : [l.kind === 'text' ? ['edit', 'Edit', () => edit()] : empty ? ['photo', 'Add photo', () => ask('change')] : framed(l) && ['crop', 'Crop', () => show('crop')], ['copy', 'Copy', copy], ['drop', 'Delete', drop]].filter(Boolean);
   $('mini').replaceChildren(...quick.map(([name, text, onclick]) => make('button', { type: 'button', className: 'icon', ariaLabel: t(text), title: t(text), onclick }, icon(name))));
   $('park').append(library);
   $('sheet').hidden = !open;
-  if (open) { $('sheet_title').textContent = t({ page: 'Page', ground: 'Background', photo: 'Choose a frame, then your photo', art: 'Art and templates', crop: 'Move the photo in its frame', sound: 'Music', pieces: 'Layers, the top one is in front', code: 'Own code', names: 'Fills in by itself', font: 'Font', color: 'Color', size: 'Size', motion: 'Motion', order: 'Place', shape: 'Frame' }[open]); $('inside').replaceChildren(...sheets[open](l).filter(Boolean)); }
+  if (open) { $('sheet_title').textContent = t({ page: 'Page', ground: 'Background', photo: 'Photo', art: 'Art', crop: 'Crop', sound: 'Music', pieces: 'Layers', code: 'Own code', names: 'Names', font: 'Font', color: 'Color', size: 'Size', motion: 'Motion', order: 'Position', shape: 'Frame' }[open]); $('inside').replaceChildren(...sheets[open](l).filter(Boolean)); }
 }
 $('done').onclick = () => { open = ''; tools(); place(); };
 const button = (text, onclick, on) => make('button', { type: 'button', textContent: t(text), onclick, className: on ? 'on' : '' });
 const field = (text, input) => make('label', {}, make('span', { textContent: t(text) }), input);
 const slide = (text, min, max, step, value, fn) => field(text, make('input', { type: 'range', min, max, step, value, oninput: e => fn(+e.target.value) }));
-const row = (...children) => make('div', { className: 'row' }, ...children);
+const row = (...children) => make('div', { className: 'row' }, ...children.filter(Boolean));
 const swatches = (now, fn, metal) => make('div', { className: 'colors' }, ...metal ? Object.entries(metals).map(([look, text]) => make('button', { type: 'button', className: `color metal ${look === 'shine' ? 'move' : ''} ${now === look ? 'on' : ''}`, ariaLabel: t(text), title: t(text), onclick: () => fn(look) })) : [], ...colors.map(c => { const b = make('button', { type: 'button', className: 'color' + (now === c ? ' on' : ''), ariaLabel: c, onclick: () => fn(c) }); b.style.setProperty('--k', c); return b; }), make('input', { type: 'color', ariaLabel: t('Own color'), title: t('Own color'), value: /^#/.test(now) ? now : '#e6b985', oninput: e => fn(e.target.value, true) }));
 const small = (design, mark = 'stop') => { const look = make('nz-card'); look.setAttribute(mark, ''); look.show(design, values); return look; };
 const again = () => { $('card').toggleAttribute('still', false); $('card').show(cur(), values); place(); clearTimeout(again.end); again.end = setTimeout(() => $('card').setAttribute('still', ''), 2500); };
 const photoBack = () => cur().layers.findIndex(l => l.fill && !l.url.startsWith(S.assets));
 const sheets = {
-  page: () => [row(button('Add a page', () => addPage({ ...clone(cur()), layers: [] })), button('Copy this page', () => addPage(clone(cur()))), p > 0 && button('Up', () => movePage(-1)), p < pages.length - 1 && button('Down', () => movePage(1)), pages.length > 1 && button('Delete the page', () => { remember(); pages.splice(p, 1); p = Math.max(0, p - 1); open = ''; draw(true); strip(true); })), make('p', { className: 'under', textContent: t('Guests scroll down from page to page.') })],
+  page: () => [row(button('+ Page', () => addPage({ ...clone(cur()), layers: [] })), button('Duplicate page', () => addPage(clone(cur()))), p > 0 && button('Move up', () => movePage(-1)), p < pages.length - 1 && button('Move down', () => movePage(1)), pages.length > 1 && button('Delete page', () => { remember(); pages.splice(p, 1); p = Math.max(0, p - 1); open = ''; draw(true); strip(true); })), make('p', { className: 'under', textContent: t('Guests scroll down from page to page.') })],
   ground: () => {
     const g = cur(), set = (values, what, panel = true) => { remember(what); Object.assign(g, values); draw(panel); }, i = photoBack(), l = g.layers[i];
-    return [make('div', { className: 'scroll' }, ...grounds.map(c => make('button', { type: 'button', className: 'ground' + (c.color === g.color && c.look === (g.look || '') && c.color2 === (g.color2 || '') ? ' on' : ''), ariaLabel: `${t(looks[c.look])} ${c.color}`, onclick: () => set(c) }, small({ ...c, layers: [] })))),
-      row(...Object.entries(looks).map(([look, text]) => button(text, () => set({ look, color2: g.color2 || '#d98b5f' }), (g.look || '') === look))),
-      (g.look || '') !== 'gold' && row(make('input', { type: 'color', value: g.color, ariaLabel: t('Color'), oninput: e => set({ color: e.target.value }, 'c1', false) }), g.look ? make('input', { type: 'color', value: g.color2 || g.color, ariaLabel: t('Second color'), oninput: e => set({ color2: e.target.value }, 'c2', false) }) : ''),
-      row(make('button', { type: 'button', onclick: () => ask('fill'), textContent: t(l ? 'Another photo' : 'Your photo as background') }), l ? button('Take the photo away', () => { remember(); g.layers.splice(i, 1); draw(true); }) : ''),
-      l && slide('See-through, so the text is easy to read', 0, 95, 5, l.clear || 0, clear => { remember('clear'); l.clear = clear; draw(); }), l && row(button('Move the photo', () => { at = i; open = 'crop'; place(); tools(); })),
-      pages.length > 1 && row(button('Use it on all pages', () => { remember(); for (const page of pages) Object.assign(page, { color: g.color, color2: g.color2, look: g.look }); draw(true); strip(true); }))];
+    return [row(make('button', { type: 'button', onclick: () => ask('fill'), textContent: t(l ? 'Change photo' : '+ Background photo') }), l && button('Crop', () => { at = i; open = 'crop'; place(); tools(); }), l && button('Remove photo', () => { remember(); g.layers.splice(i, 1); draw(true); }),
+      pages.length > 1 && button('Apply to all pages', () => {
+        remember();
+        for (const page of pages) if (page !== g) {
+          Object.assign(page, { color: g.color, color2: g.color2, look: g.look });
+          if (l) { page.layers = page.layers.filter(o => !o.fill || o.url.startsWith(S.assets)); page.layers.unshift(clone(l)); }
+        }
+        draw(true); strip(true); tell('Done');
+      })),
+      l && slide('Transparency', 0, 95, 5, l.clear || 0, clear => { remember('clear'); l.clear = clear; draw(); }),
+      make('div', { className: 'scroll' }, ...grounds.map(c => make('button', { type: 'button', className: 'ground' + (c.color === g.color && c.look === (g.look || '') && c.color2 === (g.color2 || '') ? ' on' : ''), ariaLabel: `${t(looks[c.look])} ${c.color}`, onclick: () => set(c) }, small({ ...c, layers: [] })))),
+      make('div', { className: 'scroll' }, (g.look || '') !== 'gold' && make('input', { type: 'color', value: g.color, ariaLabel: t('Color'), oninput: e => set({ color: e.target.value }, 'c1', false) }), g.look ? make('input', { type: 'color', value: g.color2 || g.color, ariaLabel: t('Second color'), oninput: e => set({ color2: e.target.value }, 'c2', false) }) : '', ...Object.entries(looks).map(([look, text]) => button(text, () => set({ look, color2: g.color2 || '#d98b5f' }), (g.look || '') === look)))];
   },
   photo: () => { const list = make('ul', { className: 'shelf' }); photos().then(files => { list.replaceChildren(...files.map(photoTile)); $('mine')?.toggleAttribute('hidden', !files.length); }, () => {});
-    return [make('div', { className: 'scroll' }, ...Object.entries(shapes).map(([shape, text]) => dragged(make('button', { type: 'button', className: 'shape', onclick: () => addFrame(shape) }, frameOf(shape, 'gold'), t(text)), { frame: shape }))), make('p', { className: 'under', textContent: t('Or drop pictures from your computer on the card. JPEG, PNG, WebP, GIF, SVG or video.') }), make('h3', { id: 'mine', textContent: t('Your photos'), hidden: true }), list]; },
+    return [make('div', { className: 'scroll' }, ...Object.entries(shapes).map(([shape, text]) => dragged(make('button', { type: 'button', className: 'shape', onclick: () => addFrame(shape) }, frameOf(shape, 'gold'), t(text)), { frame: shape }))), make('p', { className: 'under', textContent: t('Pick a frame, or drop pictures and videos on the card.') }), make('h3', { id: 'mine', textContent: t('Your photos'), hidden: true }), list]; },
   art: () => [library],
   sound: () => [
-    song ? [make('b', { textContent: song.name || t('Music') }), make('audio', { src: song.url, controls: true, loop: true }), row(button('Another song', () => ask('')), button('No music', () => { remember(); song = null; draw(true); }))] : [make('p', { className: 'under', textContent: t('The song repeats. Guests hear it after the first tap.') }), row(button('Upload a song, MP3', () => ask('')))],
+    song ? [make('b', { textContent: song.name || t('Music') }), make('audio', { src: song.url, controls: true, loop: true }), row(button('Change song', () => ask('')), button('Remove song', () => { remember(); song = null; draw(true); }))] : [make('p', { className: 'under', textContent: t('Starts after the first tap of the guest.') }), row(button('+ Upload MP3', () => ask('')))],
     songs?.length && make('h3', { textContent: t('Your songs') }), songs?.length && row(...songs.map(f => button(f.name, () => { remember(); song = { url: f.url, name: f.name }; draw(true); }, song?.url === f.url))),
-    make('h3', { textContent: t('Free songs, save one and upload it here') }), row(...Object.entries(freeSongs).map(([name, href]) => make('a', { className: 'button', href, target: '_blank', rel: 'noopener', textContent: name }))),
+    make('h3', { textContent: t('Free songs to download') }), row(...Object.entries(freeSongs).map(([name, href]) => make('a', { className: 'button', href, target: '_blank', rel: 'noopener', textContent: name }))),
     make('p', { className: 'under', textContent: t('A famous song needs the permission of its owner.') }),
   ].flat(),
-  crop: l => [make('p', { className: 'under', textContent: t('Pull the photo with one finger, make it bigger with two.') }), slide('Bigger', 1, 5, .05, l.zoom || 1, zoom => change({ zoom }, 'zoom'))],
+  crop: l => [make('p', { className: 'under', textContent: t('Drag to move, pinch to zoom.') }), slide('Zoom', 1, 5, .05, l.zoom || 1, zoom => change({ zoom }, 'zoom'))],
   pieces: () => [make('ol', { id: 'pieces' }, ...cur().layers.map((l, i) => make('li', {}, make('button', { type: 'button', onclick: () => pick(i) }, make('i', {}, l.kind === 'picture' ? make('img', { src: l.url, alt: '' }) : l.kind === 'video' ? '▶' : 'A'), make('b', { textContent: title(l) })))).reverse()), row(button('Earlier versions', older))],
   code: () => [make('p', { className: 'under', textContent: t('HTML, CSS and JavaScript. It runs in a closed frame and is shown instead of the pieces.') }), make('p', { className: 'under', id: 'names', textContent: Object.keys(values).map(name => `{{${name}}}`).join(' ') }), make('textarea', { id: 'code', rows: 12, spellcheck: false, ariaLabel: t('Own code'), value: code, oninput: e => { const was = !!code; remember('code'); code = e.target.value; draw(); if (was !== !!code) { open = 'code'; } } })],
   names: l => [row(...Object.keys(values).map(name => button(values[name].replace(/\s+/g, ' ').slice(0, 28) || name, () => change({ text: `${l.text}${/\S$/.test(l.text) ? ' ' : ''}{${name}}` }, '', true)))), make('p', { className: 'under', textContent: t('Every guest sees the own name here.') })],
   font: l => [row(...S.fonts.map(f => { const b = button(f, () => change({ font: f }, '', true), (l.font || S.fonts[0]) === f); b.style.fontFamily = /^(serif|sans-serif|system-ui|cursive)$/.test(f) ? f : `"${f}"`; return b; })), row(...[['left', 'Left'], ['center', 'Middle'], ['right', 'Right']].map(([align, text]) => button(text, () => change({ align }, '', true), (l.align || 'center') === align)))],
   color: l => l.kind === 'text' ? [swatches(l.look || l.color || '#222222', (c, own) => change(metals[c] ? { look: c } : { look: '', color: c }, 'color', !own), true)] : [swatches(metals[l.url.split('?c=')[1]] ? l.url.split('?c=')[1] : '#' + (l.url.split('?c=')[1] || 'c8321f'), (c, own) => change({ url: l.url.split('?')[0] + '?c=' + c.replace('#', '') }, 'color', !own), true)],
-  size: l => [l.kind === 'video' && make('label', { className: 'line' }, make('span', { textContent: t('Video with its own sound') }), make('input', { type: 'checkbox', checked: !!l.loud, onchange: e => change({ loud: e.target.checked }, '', true) })), l.kind === 'text' && slide('Letters', 1.5, 30, .1, l.size || 5, size => change({ size }, 'size')), !l.fill && slide(l.kind === 'text' ? 'Width of the lines' : 'Size', 3, l.kind === 'text' ? 100 : 160, .5, l.w, w => change({ w, x: round(clamp(l.x + (l.w - w) / 2, -100, 100)) }, 'w')), !l.fill && slide('Turn', -180, 180, 1, l.turn || 0, turn => change({ turn }, 'turn')), slide('See-through', 0, 95, 5, l.clear || 0, clear => change({ clear }, 'clear'))],
-  motion: l => [row(...Object.entries(motions).map(([motion, text]) => button(text, () => { change({ motion }, '', true); again(); }, (l.motion || '') === motion))), slide('Starts after seconds', 0, 10, .1, l.delay || 0, delay => change({ delay }, 'delay'))],
+  size: l => [l.kind === 'video' && make('label', { className: 'line' }, make('span', { textContent: t('Video sound') }), make('input', { type: 'checkbox', checked: !!l.loud, onchange: e => change({ loud: e.target.checked }, '', true) })), l.kind === 'text' && slide('Letters', 1.5, 30, .1, l.size || 5, size => change({ size }, 'size')), !l.fill && slide(l.kind === 'text' ? 'Text width' : 'Size', 3, l.kind === 'text' ? 100 : 160, .5, l.w, w => change({ w, x: round(clamp(l.x + (l.w - w) / 2, -100, 100)) }, 'w')), !l.fill && slide('Turn', -180, 180, 1, l.turn || 0, turn => change({ turn }, 'turn')), slide('Transparency', 0, 95, 5, l.clear || 0, clear => change({ clear }, 'clear'))],
+  motion: l => [row(...Object.entries(motions).map(([motion, text]) => button(text, () => { change({ motion }, '', true); again(); }, (l.motion || '') === motion))), slide('Delay in seconds', 0, 10, .1, l.delay || 0, delay => change({ delay }, 'delay'))],
   order: l => { const top = cur().layers.length - 1, to = i => () => { remember(); const [l] = cur().layers.splice(at, 1); at = clamp(i, 0, top); cur().layers.splice(at, 0, l); draw(true); }, high = () => node(at).offsetHeight / $('desk').offsetHeight * 100;
-    return [row(button('In front of all', to(top)), button('Forward', to(at + 1)), button('Backward', to(at - 1)), button('Behind all', to(0))), !l.fill && row(button('Middle, left to right', () => change({ x: round(50 - l.w / 2) }, '', true)), button('Middle, top to bottom', () => change({ y: round(50 - high() / 2) }, '', true)))]; },
-  shape: l => [make('label', { className: 'line' }, make('span', { textContent: t('Covers the whole screen') }), make('input', { type: 'checkbox', checked: !!l.fill, onchange: e => change({ fill: e.target.checked }, '', true) })),
+    return [row(button('To front', to(top)), button('Forward', to(at + 1)), button('Backward', to(at - 1)), button('To back', to(0))), !l.fill && row(button('Center across', () => change({ x: round(50 - l.w / 2) }, '', true)), button('Center down', () => change({ y: round(50 - high() / 2) }, '', true)))]; },
+  shape: l => [make('label', { className: 'line' }, make('span', { textContent: t('Full page') }), make('input', { type: 'checkbox', checked: !!l.fill, onchange: e => change({ fill: e.target.checked }, '', true) })),
     !l.fill && make('div', { className: 'scroll' }, ...Object.entries(shapes).map(([shape, text]) => make('button', { type: 'button', className: 'shape' + ((l.shape || '') === shape ? ' on' : ''), onclick: () => change({ shape }, '', true) }, frameOf(shape, l.look, l.color), t(text)))),
-    !l.fill && l.shape && row(button('No rim', () => change({ look: '', color: '' }, '', true), !l.look && !l.color)), !l.fill && l.shape && swatches(l.look || l.color || '', (c, own) => change(metals[c] ? { look: c } : { look: '', color: c }, 'color', !own), true)],
+    !l.fill && l.shape && row(button('No border', () => change({ look: '', color: '' }, '', true), !l.look && !l.color)), !l.fill && l.shape && swatches(l.look || l.color || '', (c, own) => change(metals[c] ? { look: c } : { look: '', color: c }, 'color', !own), true)],
 };
 const library = $('library'), freeSongs = { 'Pixabay': 'https://pixabay.com/music/', 'Openverse': 'https://openverse.org/search/audio?license=cc0', 'Free Music Archive': 'https://freemusicarchive.org/' };
 const frameOf = (shape, look, color) => small({ color: '#ffffff', layers: [{ kind: 'picture', url: blank, x: -13, y: ['circle', 'heart', 'diamond'].includes(shape) ? 14.6 : 3, w: 126, shape, look, color }] });
@@ -304,8 +310,10 @@ const shape = url => new Promise(done => { const image = new Image(); image.onlo
 async function layer(kind, url, point) {
   const ratio = kind === 'picture' ? await shape(url) : await wideness(url);
   if (kind === 'picture' && Math.abs(ratio - 9 / 16) < .01) return { kind, url, x: 0, y: 0, w: 100 };
-  return point ? { kind, url, x: round(point.x - 25), y: round(point.y - 25 / ratio * 9 / 16), w: 50 } : { kind, url, x: 25, y: 30, w: 50 };
+  return point ? { kind, url, x: round(point.x - 25), y: round(point.y - 25 / ratio * 9 / 16), w: 50 } : { kind, url, ...spot(), w: 50 };
 }
+// spot: a place where no other piece starts.
+function spot() { let x = 25, y = 30; for (let i = 1; i < 60 && cur().layers.some(l => l.x === x && l.y === y); i++) { x = 5 + (20 + i * 15) % 45; y = 6 + (24 + i * 11) % 60; } return { x, y }; }
 const kindOf = file => file.type.startsWith('video/') ? 'video' : 'picture';
 // ask: opens the files of the phone; use is "fill" for the background or "change" for the picture of this piece.
 let use = '';
@@ -432,6 +440,7 @@ async function shelf() {
   for (const item of items) { const name = item.kind === 'template' ? t('Templates') : item.group || t('Parts'); groups.set(name, [...groups.get(name) || [], item]); }
   const order = [...groups].sort((a, b) => (b[0] === t('Templates')) - (a[0] === t('Templates')));
   for (const [name, files] of Object.entries(parts)) order.push([t(name), files.filter(f => S.art.includes(f + '.svg')).map(f => ({ kind: 'picture', name: t(label(f)), url: S.assets + f + '.svg?c=gold', art: f }))]);
+  order.unshift([t('All'), order.filter(([name]) => name !== t('Templates')).flatMap(([, list]) => list)]);
   if (!order.some(([name]) => name === group)) group = order[0][0];
   const show = () => { $('groups').replaceChildren(...order.map(([name]) => make('button', { type: 'button', className: name === group ? 'on' : '', textContent: name, onclick: () => { group = name; show(); } }))); $('items').replaceChildren(make('ul', { className: 'shelf' }, ...order.find(([name]) => name === group)[1].map(tile))); };
   show();
@@ -446,11 +455,12 @@ function tile(item) {
       if (now() !== saved && !confirm(t('Changes that are not saved are lost. Go on?'))) return;
       take(await call('POST', `${S.api}/${id}/use/${item.id}`));
     } else {
-      const fill = moving.includes(item.art);
+      const fill = moving.includes(item.art), from = $('inside').scrollTop;
       add(fill ? { kind: 'picture', url: item.url, x: 0, y: 0, w: 100, fill } : await layer(item.kind, item.url));
+      open = 'art'; tools(); place(); $('inside').scrollTop = from; // the list stays open for the next piece
     }
   });
-  const li = dragged(make('li', {}, make('button', { type: 'button', className: 'pick' + (item.kind === 'template' ? ' card' : ''), ariaLabel: item.name, onclick: use }, look), make('b', { textContent: item.name, title: item.name })), { kind: item.kind, url: item.url, name: item.name, fill: moving.includes(item.art), use });
+  const li = dragged(make('li', { className: parts.Moving.includes(item.art) ? 'named' : '' }, make('button', { type: 'button', className: 'pick' + (item.kind === 'template' ? ' card' : ''), ariaLabel: item.name, onclick: use }, look), make('b', { textContent: item.name, title: item.name })), { kind: item.kind, url: item.url, name: item.name, fill: moving.includes(item.art), use });
   if (designer && !item.art) {
     const send = change => run(async () => { Object.assign(item, change()); await call('PUT', `${S.api}/${id}/shelf/${item.id}`, item); await shelf(); });
     li.append(make('select', { ariaLabel: t('Who sees it'), onchange: e => send(() => ({ level: e.target.value }))() }, ...Object.entries(levels).map(([value, text]) => make('option', { value, textContent: t(text), selected: item.level === value }))),
