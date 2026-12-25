@@ -35,6 +35,15 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 <script type="module">document.querySelector('nz-card').play()</script>
 ```
 
+## Theme
+
+Colors, font, gap, corners, borders and shadows come from [theme-ui](https://github.com/SORNISITH/theme-ui). Without it: the default look, light or dark.
+
+```go
+themeui.New(themeui.Config{Router: router, Theme: themeui.Nord}).Init() // all UI modules
+carddesignui.Config{CSS: themeui.Dracula.CSS()}   // only this one
+```
+
 ## API
 
 - `carddesignui.New(config Config) *Module`
