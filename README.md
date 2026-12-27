@@ -32,7 +32,11 @@ carddesignui.Config{CSS: ":root{--lacquer:#1d4f91;--tissue:#dde6f0}", Texts: map
 ```html
 <!-- cards.Show writes this; with "wait" the motion starts after play() -->
 <nz-card wait style="height:100svh"></nz-card>
-<script type="module">document.querySelector('nz-card').play()</script>
+<script type="module" src="/web/play.js"></script>
+```
+
+```js
+document.querySelector('nz-card').play() // play.js
 ```
 
 ## Theme

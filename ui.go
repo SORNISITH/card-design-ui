@@ -107,7 +107,11 @@ func (m *Module) Mount(router gin.IRouter, api, files string) error {
 		"Settings": map[string]any{"api": group + api, "files": group + files, "art": art, "assets": m.Assets(), "fonts": c.Fonts, "lang": c.Lang, "texts": c.Texts}}); err != nil {
 		return fmt.Errorf("card-design-ui: %w", err)
 	}
-	router.GET(c.Prefix+"/:id", func(g *gin.Context) { g.Data(http.StatusOK, "text/html; charset=utf-8", page.Bytes()) })
+	router.GET(c.Prefix+"/:id", func(g *gin.Context) {
+		// The editor shows own code while you write it, so scripts in its closed frame must run.
+		g.Header("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'")
+		g.Data(http.StatusOK, "text/html; charset=utf-8", page.Bytes())
+	})
 	for name, kind := range map[string]string{"design.css": "text/css; charset=utf-8", "design.js": "text/javascript; charset=utf-8", "card.js": "text/javascript; charset=utf-8"} {
 		data, err := web.ReadFile("web/" + name)
 		if err != nil {
